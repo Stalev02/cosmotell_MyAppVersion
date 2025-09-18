@@ -12,8 +12,8 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { TextInput, IconButton } from "react-native-paper";
-import { WebView } from "react-native-webview";
-import Icon from "react-native-vector-icons/MaterialIcons"; // Add this import
+import Icon from "react-native-vector-icons/MaterialIcons";
+import AstroFormModal from '../components/AstroFormModal';
 
 const SESSION_ID = "my-fixed-session-123";
 
@@ -21,21 +21,19 @@ if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-export default function ChatScreen() {
+export default function SearchScreen() {  // <-- renamed component
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState([]);
   const [hasMessages, setHasMessages] = useState(false);
-  const [showWebView, setShowWebView] = useState(false);
+  const [showFormModal, setShowFormModal] = useState(false); 
   const [isFormFilled, setIsFormFilled] = useState(false);
 
   const handleSend = async () => {
     if (!message.trim()) return;
 
     const userMessage = { id: Date.now().toString(), text: message, sender: "user" };
-    
-    // Trigger animation before state changes
+
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    
     setMessages(prev => [...prev, userMessage]);
     setMessage("");
     setHasMessages(true);
@@ -81,15 +79,14 @@ export default function ChatScreen() {
           flexGrow: 1,
           justifyContent: hasMessages ? "flex-start" : "center",
           paddingVertical: 10,
-          paddingBottom: hasMessages ? 80 : 10, // Add bottom padding when messages exist
+          paddingBottom: hasMessages ? 80 : 10,
         }}
       />
 
-      {/* Improved floating button */}
-      {!isFormFilled && messages.length > 0 && !showWebView && (
-        <TouchableOpacity 
+      {!isFormFilled && messages.length > 0 && !showFormModal && (
+        <TouchableOpacity
           style={styles.floatingButton}
-          onPress={() => setShowWebView(true)}
+          onPress={() => setShowFormModal(true)}
           activeOpacity={0.8}
         >
           <Text style={styles.floatingButtonText}>Заполнить анкету</Text>
@@ -97,48 +94,31 @@ export default function ChatScreen() {
         </TouchableOpacity>
       )}
 
-      {/* WebView с астрологической формой */}
-      {showWebView && (
-        <View style={styles.webviewContainer}>
-          <WebView
-            source={{ uri: 'I-NEED-URL-FOR-ASTROFORM-HERE' }}
-            style={{ flex: 1 }}
-            onNavigationStateChange={(navState) => {
-              if (navState.url.includes('thank-you')) {
-                setIsFormFilled(true);
-                setShowWebView(false);
-              }
-            }}
-          />
-        </View>
-      )}
+      <AstroFormModal
+        visible={showFormModal}
+        onClose={() => setShowFormModal(false)}
+      />
 
-      {/* Поле ввода */}
-      {!showWebView && (
-        <View style={[
-          styles.inputContainer,
-          hasMessages && styles.inputContainerFixed
-        ]}>
-          <TextInput
-            placeholder="Напиши сообщение..."
-            value={message}
-            onChangeText={setMessage}
-            mode="flat"
-            underlineColor="transparent"
-            activeUnderlineColor="transparent"
-            cursorColor="black"
-            style={styles.textInput}
-            selectionColor="violet"
-          />
+      <View style={[styles.inputContainer, hasMessages && styles.inputContainerFixed]}>
+        <TextInput
+          placeholder="Напиши сообщение..."
+          value={message}
+          onChangeText={setMessage}
+          mode="flat"
+          underlineColor="transparent"
+          activeUnderlineColor="transparent"
+          cursorColor="black"
+          style={styles.textInput}
+          selectionColor="violet"
+        />
 
-          <IconButton
-            icon="send"
-            size={24}
-            style={styles.sendButton}
-            onPress={handleSend}
-          />
-        </View>
-      )}
+        <IconButton
+          icon="send"
+          size={24}
+          style={styles.sendButton}
+          onPress={handleSend}
+        />
+      </View>
     </KeyboardAvoidingView>
   );
 }
@@ -147,16 +127,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f5f5f5",
-  },
-  chatContainer: {
-    flex: 1,
-    padding: 16,
-  },
-  chatContainerCentered: {
-    justifyContent: "center",
-  },
-  chatContainerWithMessages: {
-    justifyContent: "space-between",
   },
   inputContainer: {
     flexDirection: "row",
@@ -167,6 +137,12 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     elevation: 2,
     marginTop: 20,
+  },
+  inputContainerFixed: {
+    position: "absolute",
+    bottom: 10,
+    left: 10,
+    right: 10,
   },
   textInput: {
     flex: 1,
@@ -215,13 +191,9 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     elevation: 8,
     shadowColor: "#ff6b35",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
-    // Gradient-like effect with border
     borderWidth: 1,
     borderColor: "#ff5722",
   },
@@ -233,14 +205,5 @@ const styles = StyleSheet.create({
     textShadowColor: "rgba(0,0,0,0.2)",
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
-  },
-  webviewContainer: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "#fff",
-    zIndex: 10,
   },
 });
