@@ -16,32 +16,23 @@ export default function AstroFormModal({ visible, onClose }) {
     { label: "Женский", value: "female" },
   ]);
 
-  // Debug log to see if modal receives the visible prop
+  // Debug log, чтобы видеть пропс видимости модалки
   useEffect(() => {
     console.log('AstroFormModal visible prop:', visible);
   }, [visible]);
 
-  // Close dropdown when modal closes
+  // Закрытие дропдауна при закрытии модалки
   useEffect(() => {
-    if (!visible) {
-      setOpen(false);
-    }
+    if (!visible) setOpen(false);
   }, [visible]);
 
   const handleSubmit = () => {
-    console.log('Form submitted:', {
-      name,
-      birthDate,
-      location,
-      currentCity,
-      gender,
-      email
-    });
+    console.log('Form submitted:', { name, birthDate, location, currentCity, gender, email });
     onClose();
   };
 
   const handleClose = () => {
-    setOpen(false); // Close dropdown first
+    setOpen(false);
     onClose();
   };
 
@@ -55,7 +46,7 @@ export default function AstroFormModal({ visible, onClose }) {
       <View style={styles.overlay}>
         <View style={[styles.modalBox, { zIndex: open ? 1000 : 1 }]}>
           <ScrollView 
-            contentContainerStyle={{ paddingHorizontal: 20 }}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}
             nestedScrollEnabled={true}
             showsVerticalScrollIndicator={false}
           >
@@ -105,17 +96,11 @@ export default function AstroFormModal({ visible, onClose }) {
                 setItems={setItems}
                 placeholder="Выберите пол"
                 style={styles.dropdown}
-                dropDownContainerStyle={[
-                  styles.dropdownContainer,
-                  { zIndex: 1000 }
-                ]}
+                dropDownContainerStyle={styles.dropdownContainer}
                 zIndex={1000}
                 zIndexInverse={3000}
               />
             </View>
-
-            {/* Add extra space when dropdown is open */}
-            {open && <View style={{ height: 120 }} />}
 
             <Text style={styles.label}>Email</Text>
             <TextInput
@@ -189,7 +174,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 12,
-    zIndex: 1000,
   },
   submitBtn: { 
     backgroundColor: '#667eea', 
